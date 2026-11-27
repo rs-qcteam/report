@@ -64,10 +64,17 @@ table.us{width:100%;border-collapse:collapse;font-size:14px}table.us td,table.us
 table.us select{padding:5px;width:auto}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 #tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:99;pointer-events:none}#tst.on{opacity:1}
+.sfc{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sf{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}.sf.on{background:#3b3b3b;color:#ffd200;border-color:#3b3b3b}
+.hb{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin-left:5px;background:#eee;color:#555;vertical-align:middle}.hb.ex{background:#e3f6e8;color:#17823b}
+.sb{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer}.sb.on{background:#ffd200;border-color:#e0b800;color:#222;font-weight:600}
+.bd.sok{background:#e3f6e8;color:#17823b}.bd.sop{background:#fff3cd;color:#8a6100}.bd.srt{background:#fde2e0;color:#b3261e}.bd.sx{background:#eee;color:#666}
+.ikc{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.ikc button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}.ikc button.on{background:#3b3b3b;color:#ffd200;border-color:#3b3b3b}
+.apv{border-left:5px solid #999}.apv.pending{border-color:#e0a800}.apv.approved{border-color:#17823b}.apv.returned{border-color:#c0392b}
+.rp mark{background:#ffe066;color:inherit;border-radius:2px;padding:0 1px}
 </style></head><body>
 <header><button id="bk" hidden>←</button><h1 id="ttl">Thư viện báo cáo</h1><button id="usr" class="ub" hidden></button></header>
 <main id="app"></main><div id="tst"></div>
-<script>
+<script>/* WordPress: api.php/đường/dẫn?… → api.php?_p=/đường/dẫn&… (hosting nào cũng chạy, không cần PATH_INFO) */(()=>{const F=window.fetch;window.fetch=function(u,o){if(typeof u==="string"){const m=u.match(/^(.*\/api\.php)\/([^?]*)(?:\?(.*))?$/);if(m)u=m[1]+"?_p=/"+m[2].replace(/[+&#]/g,encodeURIComponent)+(m[3]?"&"+m[3]:"")}return F.call(this,u,o)}})();</script><script>
 const SEC=[["box","Box Selection","Chọn thùng"],["pack","Packaging Check","Kiểm tra thùng / chất lượng in"],["wt","Weight Check","Kiểm tra cân nặng"],["psz","Package Measurements","Kích thước thùng"],["lbl","Package Labels","Tem thùng"],["bar","Barcode Check","Kiểm tra mã vạch"],["mat","Package Materials","Vật liệu đóng gói"],["cmp","Components Check","Kiểm tra chi tiết rời"],["man","Manual Check","Hướng dẫn lắp ráp"],["moi","Moisture Check","Kiểm tra độ ẩm"],["col","Color Check","Kiểm tra màu"],["fit","Materials / Fittings","Kiểm vật tư"],["asm","Assembly on Site","Kiểm tra lắp ráp"],["psize","Product Measurement","Kích thước sản phẩm"],["pph","Product Photos","Hình sản phẩm"],["def","Defects Found","Lỗi tìm thấy"]];
 const DSEC=[["dpk","Packaging Before Test","Đóng gói trước khi test"],["dwt","Weight Photos","Cân nặng thùng & sản phẩm"],["ddim","Packaging Dim","Kích thước thùng"],["dcor","Drop Test – Corner","Thả rơi – Góc"],["dfac","Drop Test – Face","Thả rơi – Mặt"],["dedg","Drop Test – Edges","Thả rơi – Cạnh"],["dopen","Open Box After Tested","Khui thùng sau khi test"],["dinb","Inner Box Photos","Thùng chèn bên trong (kích thước inner box)"],["dmat","Packing Materials","Vật tư đóng gói"],["dcmp","Loose Components","Chi tiết rời"],["dman","Manual (AI)","Hướng dẫn lắp ráp (HDLR)"],["dpph","Product After Unbox","Sản phẩm sau khi khui thùng"]];
 const PSEC=[["pcov","Cover Photo","Ảnh trang bìa"],["pms","Master Samples at Factory","Mẫu kí lưu tại nhà máy"],["ppro","Product Photos","Hình sản phẩm"],["pww","WW Product Photos","Hình sản phẩm chưa sơn"],["podim","Overall Dim","Kích thước tổng thể"],["pdim","Details Dim Measure","Đo kích thước chi tiết"],["pmat","Materials","Vật liệu"],["pkd","KD Component – HW","Chi tiết tháo rời & ngũ kim"],["pdraw","Product Drawing","Bản vẽ sản phẩm"],["pwatch","Production Watch Out","Lưu ý cho sản xuất"]];
@@ -79,7 +86,7 @@ const COL={r:"#e53935",y:"#ffc400",b:"#1e88e5"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const EMB=/embed=1/.test(location.hash);
-const SRVMAP={"rs-qcteam.github.io":"https://rs-report.taidb87.workers.dev","thienphong6287-cmd.github.io":"https://bao-cao.thienphong6287.workers.dev"},DEFSRV=()=>{try{const o=localStorage.getItem("fir_srv");if(o)return o}catch(e){}return SRVMAP[location.hostname]||""};
+const WPSRV=()=>/\/rs-qc-reports\/app\//.test(location.pathname)?new URL("../api.php",location.href).href:"";const SRVMAP={"rs-qcteam.github.io":"https://rs-report.taidb87.workers.dev","thienphong6287-cmd.github.io":"https://bao-cao.thienphong6287.workers.dev"},DEFSRV=()=>{try{const o=localStorage.getItem("fir_srv");if(o)return o}catch(e){}return SRVMAP[location.hostname]||WPSRV()};
 function toast(t){const e=$("#tst");e.textContent=t;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2400)}
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* phiên: ưu tiên đăng nhập riêng của thư viện; nếu không có thì dùng kết nối của app (cùng trang) */
@@ -91,8 +98,12 @@ async function api(p,body,method){const r=await fetch(U(p),{method:method||(body
  if(r.status===401){if(!SE.app){ls.set("fir_portal",null);SE=sess()}if(!SE){loginView();throw new Error("Hết phiên đăng nhập")}}
  if(!r.ok)throw new Error(j&&j.message||("Lỗi "+r.status));return j}
 const fmtT=t=>{const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString("vi-VN")+" "+hm};
-const ROLE={admin:"Admin",inspector:"Kiểm hàng",viewer:"Xem & bình luận"};
-const canW=()=>ME&&(ME.role==="admin"||ME.role==="inspector");
+const ROLE={admin:"Admin",manager:"Quản lý (duyệt báo cáo)",inspector:"Kiểm hàng",viewer:"Xem & bình luận"};
+const canW=()=>ME&&(ME.role==="admin"||ME.role==="inspector"||ME.role==="manager");
+const isRev=()=>ME&&(ME.role==="admin"||ME.role==="manager"),isViewer=()=>ME&&ME.role==="viewer";
+/* trạng thái duyệt báo cáo Final */
+const STL={pending:["⏳ Chờ duyệt","op"],approved:["✅ Đã duyệt","ok"],returned:["↩ Trả lại sửa","rt"]};
+const stBadge=r=>{if(!r||isViewer()||(r.type&&r.type!=="final")||!("st" in r||"appr" in r))return"";/* máy chủ cũ (chưa có duyệt) → không hiện */const s=r.st||(r.appr&&r.appr.status);if(!s)return`<span class="bd sx" title="Chưa gửi duyệt">Chưa gửi duyệt</span>`;const L=STL[s]||[s,""];const ed=s==="approved"&&r.aup&&r.updated>r.aup;return`<span class="bd s${L[1]}">${L[0]}</span>${ed?`<span class="bd sx" title="Người kiểm đã sửa sau khi duyệt — người xem vẫn thấy bản đã duyệt">đã sửa sau duyệt</span>`:""}`};
 
 /* ===== ảnh: tải bằng khóa đăng nhập, 4 ảnh một lúc ===== */
 const IMG={},IQ=[];let IA=0;
@@ -123,29 +134,50 @@ function pwDlg(force){const d=document.createElement("div");d.className="dlg";d.
  q("#ps").onclick=async()=>{if(q("#pn").value!==q("#pr").value)return q("#pe").textContent="Hai mật khẩu mới không giống nhau";try{await api("/api/password",{old:q("#po").value,pass:q("#pn").value});ME.must=false;const p=ls.get("fir_portal");if(p){p.user=ME;ls.set("fir_portal",p)}d.remove();toast("✓ Đã đổi mật khẩu")}catch(e){q("#pe").textContent=e.message}}}
 
 /* ===== điều hướng ===== */
-let V={p:"lib"},LIB={q:"",type:"",open:false,rows:[],more:false};
-function go(v){V=v;const h=v.p==="rep"?"#r="+encodeURIComponent(v.id)+(v.pid?"&p="+encodeURIComponent(v.pid):""):v.p==="users"?"#users":"";if(!EMB&&location.hash!==h)history.pushState(v,"",h||location.pathname);render()}
+let V={p:"lib"},LIB={q:"",type:"",f:"",st:null,by:"po",open:false,rows:[],more:false,total:null};
+function go(v){V=v;const h=v.p==="rep"?"#r="+encodeURIComponent(v.id)+(v.pid?"&p="+encodeURIComponent(v.pid):"")+(v.k?"&k="+encodeURIComponent(v.k):""):v.p==="users"?"#users":"";if(!EMB&&location.hash!==h)history.pushState(v,"",h||location.pathname);render()}
 addEventListener("popstate",e=>{V=e.state||fromHash();render()});
-function fromHash(){const q=new URLSearchParams(location.hash.slice(1));if(q.get("r"))return{p:"rep",id:q.get("r"),pid:q.get("p")};if(location.hash==="#users"||q.has("users"))return{p:"users"};return{p:"lib"}}
+function fromHash(){const q=new URLSearchParams(location.hash.slice(1));if(q.get("r"))return{p:"rep",id:q.get("r"),pid:q.get("p"),k:q.get("k")||""};if(location.hash==="#users"||q.has("users"))return{p:"users"};return{p:"lib"}}
 $("#bk").onclick=()=>{if(EMB){parent.postMessage({portal:"close"},"*");return}if(history.state)history.back();else go({p:"lib"})};
 $("#usr").onclick=userMenu;
 async function start(){if(!SE)return loginView();try{ME=(await api("/api/me")).user}catch(e){if(SE)loginView(e.message);return}
  $("#usr").hidden=false;$("#usr").textContent="👤 "+ME.name;if(ME.must&&!ME.master)pwDlg(1);else if(/(^#|&)pw(&|$)/.test(location.hash))pwDlg();V=fromHash();render()}
 function render(){clearInterval(render.t);$("#bk").hidden=V.p==="lib"&&!EMB;if(V.p==="rep")repView();else if(V.p==="users")usersView();else libView()}
 
+/* ===== tô sáng chữ khớp (không phân biệt dấu / hoa thường) ===== */
+const nz=c=>c.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().charAt(0)||c;
+const hlToks=q=>String(q||"").split(/\s+/).map(t=>[...t].map(nz).join("")).filter(t=>t.length>0);
+function hl(t,toks){t=String(t||"");if(!toks.length||!t)return esc(t);const n=[...t].map(nz).join(""),ch=[...t],on=new Array(ch.length).fill(0);
+ for(const k of toks){let i=n.indexOf(k);while(i>=0){for(let j=i;j<i+k.length&&j<on.length;j++)on[j]=1;i=n.indexOf(k,i+k.length)}}
+ let o="",m=0;ch.forEach((c,i)=>{if(on[i]&&!m){o+="<mark>";m=1}if(!on[i]&&m){o+="</mark>";m=0}o+=esc(c)});return o+(m?"</mark>":"")}
 /* ===== thư viện: tìm theo PO / tên sản phẩm / nhà máy / khách ===== */
-async function libView(){$("#ttl").textContent="📚 Thư viện báo cáo";const a=$("#app");
- a.innerHTML=`<div class=c><div class=r><input id=q placeholder="🔍 Tìm PO, mã / tên sản phẩm, nhà máy, khách hàng…" value="${esc(LIB.q)}"></div>
- <div class=r style="margin-top:8px;flex-wrap:wrap"><select id=ty class=fx style="width:auto"><option value="">Tất cả loại</option>${Object.entries(TYPES).filter(([k])=>!(ME&&ME.scope==="inl")||k==="inl"||k==="ipc").map(([k,v])=>`<option value=${k} ${LIB.type===k?"selected":""}>${v}</option>`).join("")}</select>
+async function libView(){$("#ttl").textContent=isViewer()?"📚 Báo cáo đã duyệt":"📚 Thư viện báo cáo";const a=$("#app");if(LIB.st===null)LIB.st=ME&&ME.role==="manager"?"pending":"";
+ a.innerHTML=`<div class=c><div class=r><input id=q placeholder="🔍 Tìm PO, item, tên sản phẩm, nhà máy…" value="${esc(LIB.q)}" enterkeyhint=search></div>
+ <div class=sfc>${[["","Tất cả"],["po","PO"],["item","Item"],["prod","Sản phẩm"],["fac","Nhà máy"]].map(([k,v])=>`<button class="sf${LIB.f===k?" on":""}" data-f="${k}">${v}</button>`).join("")}</div>
+ <div class=r style="margin-top:8px;flex-wrap:wrap;align-items:center"><span class=tip style="margin:0">Xem theo:</span><div class=sfc style="margin:0">${[["po","Từng PO"],["item","Từng item"]].map(([k,v])=>`<button class="sb${LIB.by===k?" on":""}" data-by="${k}">${v}</button>`).join("")}</div></div>
+ <div class=r style="margin-top:8px;flex-wrap:wrap">${isViewer()?"":`<select id=ty class=fx style="width:auto"><option value="">Tất cả loại</option>${Object.entries(TYPES).filter(([k])=>!(ME&&ME.scope==="inl")||k==="inl"||k==="ipc").map(([k,v])=>`<option value=${k} ${LIB.type===k?"selected":""}>${v}</option>`).join("")}</select>`}${isViewer()||(ME&&ME.scope==="inl")?"":`<select id=stf class=fx style="width:auto"><option value="">Mọi trạng thái duyệt</option>${[["pending","⏳ Chờ duyệt"],["approved","✅ Đã duyệt"],["returned","↩ Trả lại sửa"],["none","Final chưa gửi duyệt"]].map(([k,v])=>`<option value=${k} ${LIB.st===k?"selected":""}>${v}</option>`).join("")}</select>`}
  <label class=fx style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input type=checkbox id=op style="width:auto" ${LIB.open?"checked":""}> Có bình luận chưa xử lý</label></div></div><div id=lst><p class=empty>Đang tải…</p></div>`;
- let t;$("#q").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{LIB.q=$("#q").value.trim();load(0)},300)};$("#ty").onchange=()=>{LIB.type=$("#ty").value;load(0)};$("#op").onchange=()=>{LIB.open=$("#op").checked;load(0)};
- async function load(off){try{const ps=new URLSearchParams({q:LIB.q,limit:40,offset:off});if(LIB.type)ps.set("type",LIB.type);if(LIB.open)ps.set("open","1");const j=await api("/api/reports?"+ps);
-   if(j.reindex>0){await api("/api/reindex",{});return load(off)}LIB.rows=off?LIB.rows.concat(j.rows):j.rows;LIB.more=j.rows.length===40;draw()}catch(e){$("#lst").innerHTML=`<p class="empty err">${esc(e.message)}</p>`}}
- function draw(){const L=LIB.rows;$("#lst").innerHTML=L.length?L.map(r=>`<div class="c rp" data-id="${esc(r.id)}"><div class=t><b>${esc(r.po||"(chưa có PO)")}</b> <span class="tag ${esc(r.type)}">${TYPES[r.type]||esc(r.type)}</span>
-   <small>${esc(r.items||"")}</small><small>${[r.date,r.fac,r.cust,r.insp].filter(Boolean).map(esc).join(" · ")} · ${r.nph} ảnh · 👤 ${esc(r.oname||"Admin")}</small></div>
+ let t;$("#q").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{LIB.q=$("#q").value.trim();load(0)},300)};if($("#ty"))$("#ty").onchange=()=>{LIB.type=$("#ty").value;load(0)};if($("#stf"))$("#stf").onchange=()=>{LIB.st=$("#stf").value;load(0)};a.querySelectorAll(".sb").forEach(b=>b.onclick=()=>{LIB.by=b.dataset.by;a.querySelectorAll(".sb").forEach(x=>x.classList.toggle("on",x===b));draw()});a.querySelectorAll(".sf").forEach(b=>b.onclick=()=>{LIB.f=b.dataset.f;a.querySelectorAll(".sf").forEach(x=>x.classList.toggle("on",x===b));load(0)});$("#op").onchange=()=>{LIB.open=$("#op").checked;load(0)};
+ async function load(off){try{const ps=new URLSearchParams({q:LIB.q,limit:40,offset:off});if(LIB.type)ps.set("type",LIB.type);if(LIB.open)ps.set("open","1");if(LIB.f)ps.set("f",LIB.f);if(LIB.st)ps.set("st",LIB.st);const j=await api("/api/reports?"+ps);
+   if(j.reindex>0){await api("/api/reindex",{});return load(off)}LIB.rows=off?LIB.rows.concat(j.rows):j.rows;LIB.more=j.rows.length===40;LIB.total=j.ranked&&LIB.q?j.total:null;LIB.exact=j.exact;draw()}catch(e){$("#lst").innerHTML=`<p class="empty err">${esc(e.message)}</p>`}}
+ function draw(){const L=LIB.rows,T=hlToks(LIB.q),H=x=>hl(x,T);if(LIB.by==="item")return drawItems(L,T,H);
+   const head=LIB.total!=null?`<p class=tip style="margin:2px 4px 8px">Tìm thấy <b>${LIB.total}</b> báo cáo${LIB.exact!=null&&LIB.exact<LIB.total?` (${LIB.exact} khớp đủ, còn lại gần đúng)`:""} · xếp theo độ chính xác, rồi báo cáo mới nhất</p>`:"";
+   $("#lst").innerHTML=L.length?head+L.map(r=>`<div class="c rp" data-id="${esc(r.id)}"><div class=t><b>${r.po?H(r.po):"(chưa có PO)"}</b> <span class="tag ${esc(r.type)}">${TYPES[r.type]||esc(r.type)}</span>${stBadge(r)}${(r.hit||[]).slice(0,2).map(h=>`<span class="hb${h.exact?" ex":""}">${h.exact?"✓":"≈"} ${esc(h.label)}</span>`).join("")}${r.near?`<span class=hb>gần đúng</span>`:""}
+   <small>${H(r.items||"")}</small><small>${[r.date&&esc(r.date),r.fac&&("🏭 "+H(r.fac)),r.cust&&H(r.cust),r.insp&&H(r.insp)].filter(Boolean).join(" · ")} · ${r.nph} ảnh · 👤 ${esc(r.oname||"Admin")}</small></div>
    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${r.nunread?`<span class="bd un" title="Bình luận mới">${r.nunread} mới</span>`:""}${r.nopen?`<span class="bd op" title="Chưa xử lý">💬 ${r.nopen}</span>`:r.ncom?`<span class=bd title="Đã xử lý hết">💬 ✓</span>`:""}</div></div>`).join("")+(LIB.more?`<div class=pg><button class="b g" id=more>Xem thêm</button></div>`:"")
-   :`<p class=empty>${LIB.q||LIB.type||LIB.open?"Không tìm thấy báo cáo phù hợp.":"Chưa có báo cáo nào trên máy chủ."}</p>`;
+   :emptyMsg();
   $("#lst").querySelectorAll(".rp").forEach(e=>e.onclick=()=>go({p:"rep",id:e.dataset.id}));if($("#more"))$("#more").onclick=()=>load(LIB.rows.length)}
+ const emptyMsg=()=>`<p class=empty>${LIB.q||LIB.type||LIB.open||LIB.st?"Không tìm thấy báo cáo phù hợp.":isViewer()?"Chưa có báo cáo Final nào được duyệt.":"Chưa có báo cáo nào trên máy chủ."}</p>`;
+ /* xem theo từng item: mỗi item của mỗi báo cáo là 1 dòng; đang tìm thì chỉ hiện item khớp */
+ function drawItems(L,T,H){const nz2=x=>[...String(x||"")].map(nz).join(""),cp=x=>nz2(x).replace(/[\s\-_.\/#]+/g,"");const its=[];
+  for(const r of L){const codes=String(r.icodes||"").split(/\s*\|\s*/),names=String(r.inames||"").split(/\s*\|\s*/),both=String(r.items||"").split(/\s*\|\s*/).filter(Boolean);
+   let rows=both.map(t=>{const c=codes.find(z=>z&&t.startsWith(z))||"";return{c,n:c?t.slice(c.length).trim():t}});
+   if(T.length&&LIB.f!=="po"&&LIB.f!=="fac"){const m=rows.filter(x=>T.every(k=>nz2(x.c+" "+x.n).includes(k)||cp(x.c+x.n).includes(k.replace(/[\s\-_.\/#]+/g,""))));if(m.length)rows=m}
+   for(const x of rows)its.push({r,...x})}
+  $("#lst").innerHTML=its.length?`<p class=tip style="margin:2px 4px 8px"><b>${its.length}</b> item${LIB.total!=null?` trong ${LIB.total} báo cáo`:""} · bấm để xem riêng item đó</p>`+its.map((x,i)=>`<div class="c rp" data-i=${i}><div class=t><b>${H(x.c||"(chưa có mã)")}</b> <span class=tip>${H(x.n)}</span>
+   <small>PO ${H(x.r.po||"—")} · ${[x.r.date&&esc(x.r.date),x.r.fac&&("🏭 "+H(x.r.fac)),x.r.cust&&H(x.r.cust)].filter(Boolean).join(" · ")} <span class="tag ${esc(x.r.type)}">${TYPES[x.r.type]||esc(x.r.type)}</span>${stBadge(x.r)}</small></div>
+   <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${x.r.nopen?`<span class="bd op">💬 ${x.r.nopen}</span>`:""}</div></div>`).join("")+(LIB.more?`<div class=pg><button class="b g" id=more>Xem thêm</button></div>`:""):emptyMsg();
+  $("#lst").querySelectorAll(".rp").forEach(e=>e.onclick=()=>{const x=its[+e.dataset.i];go({p:"rep",id:x.r.id,k:x.c})});if($("#more"))$("#more").onclick=()=>load(LIB.rows.length)}
  if(LIB.rows.length)draw();load(0);render.t=setInterval(()=>{if(V.p==="lib"&&document.visibilityState==="visible"&&!$(".dlg"))load(0)},30000)}
 
 /* ===== xem báo cáo + bình luận ===== */
@@ -165,18 +197,36 @@ function drawRep(keep){const d=R.data,c=d.cover||{},a=$("#app"),y=scrollY;R.P=ph
  let h=`<div class=c><h2>${esc(c.po||"(chưa có PO)")} <span class="tag ${esc(d.type||"final")}">${TYPES[d.type||"final"]}</span></h2><div class=kv>
   ${[["Ngày kiểm",c.date],["Nhà máy",c.fac],["Khách hàng",c.cust],["Người kiểm",c.insp],["Số báo cáo",c.no],["Mô tả",c.desc],["Số lượng",c.qty]].filter(x=>x[1]).map(([k,v])=>`<span>${k}</span><div>${esc(v)}</div>`).join("")}
   <span>Người phụ trách</span><div>${ME.role==="admin"?`<select id=own style="width:auto;padding:4px"><option value="">Admin (chung)</option></select>`:esc(R.oname||"Admin")} <span class=tip>${ME.role==="admin"?"· chỉ người phụ trách và admin được sửa / xóa báo cáo":R.owner===ME.id?"· báo cáo của bạn":"· bạn chỉ được xem"}</span></div>
-  <span>Sản phẩm</span><div>${(d.skus||[]).map(k=>esc([k.code,k.name].filter(Boolean).join(" – "))).join("<br>")||"—"}</div></div></div>
+  <span>Sản phẩm</span><div>${(d.skus||[]).map(k=>esc([k.code,k.name].filter(Boolean).join(" – "))).join("<br>")||"—"}</div></div>
+  ${(d.skus||[]).length>1?`<div class=ikc><span class=tip style="align-self:center;margin:0">Xem item:</span><button data-ik="" class="${V.k?"":"on"}">Tất cả (${d.skus.length})</button>${d.skus.map(k=>`<button data-ik="${esc(k.code||"")}" class="${V.k&&V.k===k.code?"on":""}" title="${esc(k.name||"")}">${esc(k.code||k.name||"?")}</button>`).join("")}</div>`:""}</div>
+  ${apprHTML()}
   <div class=c id=gen><h2>💬 Bình luận ${open?`<span class="bd op">${open} chưa xử lý</span>`:""}</h2><p class=tip>Bấm vào một ảnh bên dưới để bình luận ngay trên ảnh (có thể khoanh vùng). Danh sách dưới đây gồm mọi bình luận của báo cáo.</p>
   <div id=allc>${roots().length?roots().map(x=>cmHTML(x,1)).join(""):`<p class=tip>Chưa có bình luận.</p>`}</div>
   <label>Bình luận chung cho cả báo cáo</label><textarea id=gt placeholder="Nhập bình luận…"></textarea><div class=r style="margin-top:6px"><span></span><button class="b y fx" id=gs>Gửi bình luận</button></div></div>`;
- (d.skus||[]).forEach((k,ki)=>{const P=R.P.filter(p=>p.ki===ki);if(!P.length)return;h+=`<div class=c>${(d.skus.length>1||k.code||k.name)?`<h2>${esc([k.code,k.name].filter(Boolean).join(" – "))}</h2>`:""}`;let last="";
+ (d.skus||[]).forEach((k,ki)=>{if(V.k&&(d.skus||[]).some(z=>z.code===V.k)&&k.code!==V.k)return;const P=R.P.filter(p=>p.ki===ki);if(!P.length)return;h+=`<div class=c>${(d.skus.length>1||k.code||k.name)?`<h2>${esc([k.code,k.name].filter(Boolean).join(" – "))}</h2>`:""}`;let last="";
   for(const p of P){if(p.sec!==last){if(last)h+=`</div>`;h+=`<h3>${esc(p.secName)}${p.secVi?` <span class=tip>· ${esc(p.secVi)}</span>`:""}</h3><div class=ph>`;last=p.sec}
    const n=cnt[p.id];h+=`<figure data-p="${esc(p.id)}"><img data-id="${esc(p.id)}" data-code="${esc(R.code)}" alt="">${n?`<span class="cn ${n.o?"":"done"}">💬 ${n.o||"✓"}</span>`:""}<figcaption>${esc(p.cap||"")}&nbsp;</figcaption></figure>`}
   if(last)h+=`</div>`;h+=`</div>`});
  h+=fixHTML(R.data);
- a.innerHTML=h;lazy(a);if($("#own"))ownSel();fixBind(a);bindCm(a.querySelector("#allc"));a.querySelectorAll("figure[data-p]").forEach(f=>f.onclick=()=>photoMod(R.P.find(x=>x.id===f.dataset.p)));
+ a.innerHTML=h;lazy(a);a.querySelectorAll("[data-ik]").forEach(b=>b.onclick=()=>{V={...V,k:b.dataset.ik};if(!EMB)history.replaceState(V,"","#r="+encodeURIComponent(V.id)+(V.k?"&k="+encodeURIComponent(V.k):""));drawRep()});apprBind(a);if($("#own"))ownSel();fixBind(a);bindCm(a.querySelector("#allc"));a.querySelectorAll("figure[data-p]").forEach(f=>f.onclick=()=>photoMod(R.P.find(x=>x.id===f.dataset.p)));
  $("#gs").onclick=async()=>{const t=$("#gt").value.trim();if(!t)return;$("#gs").disabled=true;try{await api("/api/comments",{rid:R.id,text:t});$("#gt").value="";await loadCm();drawRep(1);toast("✓ Đã gửi")}catch(e){alert(e.message)}$("#gs").disabled=false};
  if(keep)scrollTo(0,y)}
+/* ===== Duyệt báo cáo Final: người kiểm gửi → Quản lý / admin duyệt hoặc trả lại; tài khoản xem chỉ thấy bản đã duyệt ===== */
+const fmtD=t=>t?new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}):"";
+function apprHTML(){const d=R.data;if((d.type||"final")!=="final"||!("appr" in R))return"";const ap=R.appr||null,st=ap&&ap.status;
+ if(isViewer())return ap?`<div class="c apv approved"><b>✅ Báo cáo đã được duyệt</b>${ap.rname?` · ${esc(ap.rname)}`:""}${ap.rat?` · ${fmtD(ap.rat)}`:""}</div>`:"";
+ const ed=st==="approved"&&ap.aup&&R.updated>ap.aup;
+ let h=`<div class="c apv ${esc(st||"")}"><h2>📋 Duyệt báo cáo</h2><p style="margin:0">${st?(STL[st]||[st])[0]:"Chưa gửi duyệt"}${ap&&ap.sname&&ap.sat?` <span class=tip>· gửi bởi ${esc(ap.sname)} lúc ${fmtD(ap.sat)}</span>`:""}${ap&&ap.rname&&ap.rat&&st!=="pending"?` <span class=tip>· ${st==="approved"?"duyệt":"trả lại"} bởi ${esc(ap.rname)} lúc ${fmtD(ap.rat)}</span>`:""}</p>`;
+ if(ap&&ap.note)h+=`<p style="margin:6px 0 0;padding:8px 10px;background:#fff8e1;border-radius:6px">📝 ${esc(ap.note)}</p>`;
+ if(ed)h+=`<p class=tip style="color:#b3261e">⚠ Người kiểm đã sửa báo cáo sau khi duyệt — tài khoản xem vẫn thấy bản đã duyệt cũ cho tới khi được duyệt lại.</p>`;
+ if(st==="pending"&&isRev())h+=`<p class=tip>Bấm <b>Duyệt</b> để tài khoản xem thấy đúng bản này. Sau đó người kiểm có sửa thì phải gửi duyệt lại.</p>`;
+ if(isRev())h+=`<div class=r style="margin-top:8px;flex-wrap:wrap">${st!=="approved"||ed?`<button class="b y" id=apok>✅ Duyệt${ed?" bản mới":""}</button>`:""}${st==="pending"||ed?`<button class="b x" id=apno>↩ Trả lại để sửa</button>`:""}${st==="approved"?`<button class="b g" id=aprv>Gỡ duyệt</button>`:""}</div>`;
+ else if(!st||st==="returned"||ed)h+=`<p class=tip>${R.owner===ME.id||ME.role==="admin"?"Gửi duyệt từ app làm báo cáo: mở báo cáo → nút 📨 Gửi báo cáo để duyệt.":"Người phụ trách báo cáo gửi duyệt từ app làm báo cáo."}</p>`;
+ return h+`</div>`}
+function apprBind(a){const run=async(b,msg)=>{try{const j=await api("/api/review",{rid:R.id,...b});R.appr=j.appr;drawRep(1);toast(msg)}catch(e){alert(e.message)}};
+ if(a.querySelector("#apok"))a.querySelector("#apok").onclick=()=>{if(confirm("Duyệt báo cáo "+(R.data.cover?.po||"")+"?\nTài khoản xem sẽ thấy đúng bản này."))run({ok:1,note:""},"✓ Đã duyệt")};
+ if(a.querySelector("#apno"))a.querySelector("#apno").onclick=()=>{const n=prompt("Lý do trả lại (người kiểm sẽ thấy):","");if(n===null)return;if(!n.trim())return alert("Hãy ghi lý do trả lại.");run({ok:0,note:n.trim()},"↩ Đã trả lại")};
+ if(a.querySelector("#aprv"))a.querySelector("#aprv").onclick=()=>{const n=prompt("Gỡ duyệt — tài khoản xem sẽ không thấy báo cáo này nữa. Lý do:","");if(n===null)return;run({revoke:1,note:n.trim()},"Đã gỡ duyệt")}}
 /* ===== Ảnh đã sửa lỗi cho báo cáo Inline (người được cấp quyền, admin, người phụ trách) ===== */
 const FIXOK=()=>R&&R.data&&R.data.type==="inl"&&ME&&(ME.role==="admin"||ME.fix||R.owner===ME.id);
 function fixHTML(d){if(!FIXOK())return"";let h="";const has=(k,key)=>((k.sec||{})[key]?.ph||[]).some(p=>p&&p.id);
@@ -257,7 +307,7 @@ function drawSide(onlyForm){if(!MOD)return;const sd=MOD.m.querySelector(".side")
 async function usersView(){$("#ttl").textContent="👥 Tài khoản";const a=$("#app");if(ME.role!=="admin"){a.innerHTML=`<p class=empty>Chỉ admin mới quản lý tài khoản.</p>`;return}
  let L=[];try{L=await api("/api/users")}catch(e){a.innerHTML=`<p class="empty err">${esc(e.message)}</p>`;return}
  a.innerHTML=`<div class=c><h2>Thêm tài khoản</h2><div class=r style="flex-wrap:wrap"><div style="min-width:150px"><label>Họ tên</label><input id=un></div><div style="min-width:150px"><label>Tên đăng nhập</label><input id=ul autocapitalize=none placeholder="vd: lan.qc"></div></div>
-  <div class=r style="flex-wrap:wrap"><div style="min-width:150px"><label>Mật khẩu tạm (≥ 6 ký tự)</label><input id=up value="${Math.random().toString(36).slice(2,10)}"></div><div style="min-width:150px"><label>Quyền</label><select id=ur><option value=viewer>Xem & bình luận</option><option value=inspector>Kiểm hàng (làm báo cáo)</option><option value=admin>Admin</option></select></div><div style="min-width:150px"><label>Phạm vi báo cáo</label><select id=usc><option value="">Tất cả loại báo cáo</option><option value=inl>Chỉ báo cáo Inline</option></select></div></div><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type=checkbox id=ufx style="width:auto"> Được chụp ảnh đã sửa lỗi vào báo cáo Inline của người khác</label>
+  <div class=r style="flex-wrap:wrap"><div style="min-width:150px"><label>Mật khẩu tạm (≥ 6 ký tự)</label><input id=up value="${Math.random().toString(36).slice(2,10)}"></div><div style="min-width:150px"><label>Quyền</label><select id=ur><option value=viewer>Xem & bình luận (chỉ báo cáo Final đã duyệt)</option><option value=inspector>Kiểm hàng (làm báo cáo)</option><option value=manager>Quản lý (duyệt báo cáo Final)</option><option value=admin>Admin</option></select></div><div style="min-width:150px"><label>Phạm vi báo cáo</label><select id=usc><option value="">Tất cả loại báo cáo</option><option value=inl>Chỉ báo cáo Inline</option></select></div></div><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type=checkbox id=ufx style="width:auto"> Được chụp ảnh đã sửa lỗi vào báo cáo Inline của người khác</label>
   <p class=err id=ue></p><button class="b y" id=ua>＋ Tạo tài khoản</button><p class=tip>Người dùng đăng nhập lần đầu sẽ được yêu cầu đổi mật khẩu. Gửi cho họ: địa chỉ thư viện, tên đăng nhập và mật khẩu tạm.</p></div>
   <div class=c><h2>Danh sách (${L.length})</h2><div style="overflow:auto"><table class=us><tr><th>Họ tên</th><th>Đăng nhập</th><th>Quyền</th><th>Phạm vi</th><th title="Được chụp ảnh đã sửa lỗi vào báo cáo Inline của người khác">Ảnh đã sửa</th><th></th></tr>
   ${L.map(x=>`<tr data-u=${x.id} style="${x.active?"":"opacity:.5"}"><td>${esc(x.name)}${x.must?` <span class=tip>(chưa đổi MK)</span>`:""}</td><td>${esc(x.login)}</td><td><select data-role>${Object.entries(ROLE).map(([k,v])=>`<option value=${k} ${x.role===k?"selected":""}>${v}</option>`).join("")}</select></td><td><select data-sc><option value="" ${x.scope?"":"selected"}>Tất cả</option><option value=inl ${x.scope==="inl"?"selected":""}>Chỉ Inline</option></select></td><td style="text-align:center"><input type=checkbox data-fx ${x.fix?"checked":""} style="width:auto"></td>

@@ -200,7 +200,7 @@ const SEC=[["box","Box Selection","Chọn thùng"],["pack","Packaging Check","Ki
 const DSEC=[["dpk","Packaging Before Test","Đóng gói trước khi test"],["dwt","Weight Photos","Cân nặng thùng & sản phẩm"],["ddim","Packaging Dim","Kích thước thùng"],["dcor","Drop Test – Corner","Thả rơi – Góc"],["dfac","Drop Test – Face","Thả rơi – Mặt"],["dedg","Drop Test – Edges","Thả rơi – Cạnh"],["dopen","Open Box After Tested","Khui thùng sau khi test"],["dinb","Inner Box Photos","Thùng chèn bên trong (kích thước inner box)"],["dmat","Packing Materials","Vật tư đóng gói"],["dcmp","Loose Components","Chi tiết rời"],["dman","Manual (AI)","Hướng dẫn lắp ráp (HDLR)"],["dpph","Product After Unbox","Sản phẩm sau khi khui thùng"]];
 const PSEC=[["pcov","Cover Photo","Ảnh trang bìa"],["pms","Master Samples at Factory","Mẫu kí lưu tại nhà máy"],["ppro","Product Photos","Hình sản phẩm"],["pww","WW Product Photos","Hình sản phẩm chưa sơn"],["podim","Overall Dim","Kích thước tổng thể"],["pdim","Details Dim Measure","Đo kích thước chi tiết"],["pmat","Materials","Vật liệu"],["pkd","KD Component – HW","Chi tiết tháo rời & ngũ kim"],["pdraw","Product Drawing","Bản vẽ sản phẩm"],["pwatch","Production Watch Out","Lưu ý cho sản xuất"]];
 const ASEC=[...SEC,...DSEC,...PSEC],isDrop=r=>(r||S||{}).type==="drop",isPPS=r=>(r||S||{}).type==="pps",isInl=r=>(r||S||{}).type==="inl",isOne=r=>isDrop(r)||isPPS(r),isDK=k=>/^(i([df]:|new$)|c:)/.test(k)||DSEC.some(z=>z[0]===k)||PSEC.some(z=>z[0]===k),SECS=()=>isInl()?inlSecs():isIpc()?ipcSecs():isDrop()?DSEC:isPPS()?PSEC:SEC;
-const APPV="v88";const $=s=>document.querySelector(s);
+const APPV="v89";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let db,S,V={p:"list"},mem={};
@@ -466,7 +466,7 @@ let _lastSec="";async function render(){if(V.p!=="list"&&S&&fixFit())save();setT
     <p>Lỗi: Critical <b>${t[0]}</b> · Major <b>${t[1]}</b> · Minor <b>${t[2]}</b></p><div class="res ${ok?"pass":"fail"}">${ok?"PASS":"FAIL"}</div></div>
     <div class=c><h2>Sản phẩm (SKU)</h2>${dupItems(S).length?`<div class=mvb style="background:#fde2e0;border-color:#c0392b">⚠ Item trùng mã: <b>${dupItems(S).map(g=>esc(g[0].code)+" ("+g.length+" lần)").join(", ")}</b><button class="b y" id=fdi style="margin:0">Gộp lại (giữ đủ ảnh)</button></div>`:""}${S.skus.map(k=>{const n=SECS().reduce((s,x)=>s+cnt(k,x[0]),0);return`<div class=row data-s="${k.id}"><div class=t><b>${esc(k.code||"(chưa có mã)")}</b><small>${esc(k.name)}</small>${(()=>{const f=SECS().filter(z=>secFin(k,z[0])).length;return f?`<small style="color:var(--ok)">✓ xong ${f}/${SECS().length} mục</small>`:""})()}</div><span class="n ${n?"on":""}">${n} ảnh</span></div>`}).join("")||'<p class=tip>Chưa có SKU. Thêm SKU đầu tiên bên dưới.</p>'}
     ${S.skus.length>=MAXI?`<p class=tip>Đã đủ ${MAXI} item — tối đa cho một báo cáo.</p>`:`<label>Mã item</label><input id=nc placeholder="vd: 17004985.11"><label>Tên sản phẩm</label><input id=nn>`}${S.skus.length>=MAXI?"":`<p><button class="b y" id=add>Thêm item (${S.skus.length}/${MAXI})</button></p>`}<label class="b g" style="margin-top:4px">📥 Nhập PO &amp; item từ file Excel<input type=file accept=".xlsx,.xls,.xlsm,.csv" id=xl hidden></label></div>
-    ${cfgCard()}${EXPC()}`;
+    ${apcHTML()}${cfgCard()}${EXPC()}`;
     a.querySelectorAll("[data-c]").forEach(i=>i.oninput=()=>{S.cover[i.dataset.c]=i.value;i.style.color="";save()});
     a.querySelectorAll("[data-c]").forEach(i=>{i.onfocus=()=>{i.dataset.old=S.cover[i.dataset.c]||""};i.onchange=async()=>{
      if(i.dataset.c==="po"){const v=i.value.trim().replace(/\s+/g," "),old=i.dataset.old||"";const t=v?await poTaken(v,S.id):null;if(!v||t){alert(v?`PO# "${v}" đã là tên của báo cáo khác (${t.skus.length} item). Tên báo cáo không được trùng.`:"PO# (tên báo cáo) không được để trống.");i.value=S.cover.po=old;save();return}if(v!==i.value){i.value=S.cover.po=v;save()}}
@@ -474,7 +474,7 @@ let _lastSec="";async function render(){if(V.p!=="list"&&S&&fixFit())save();setT
     a.querySelectorAll("[data-s]").forEach(e=>e.onclick=()=>{V={p:"sku",s:e.dataset.s};render()});
     if($("#add"))$("#add").onclick=()=>{const code=$("#nc").value.trim();if(!code)return $("#nc").focus();if(S.skus.some(z=>String(z.code).trim().toLowerCase()===code.toLowerCase()))return alert("Mã "+code+" đã có trong báo cáo.");if(S.skus.length>=MAXI)return alert("Một báo cáo tối đa "+MAXI+" item.");S.skus.push({id:uid(),code,name:$("#nn").value.trim(),d:[0,0,0],sec:{}});save();render()};
     $("#xl").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)xlImport(f)};
-    bindExp();
+    bindExp();apcLoad();
     a.querySelectorAll("[data-g]").forEach(i=>i.oninput=()=>{(S.cfg||(S.cfg={}))[i.dataset.g]=i.value;save()});
     $("#lg").onchange=async e=>{const d=await comp(e.target.files[0]);if(d){memSet("logo",d);await idbPut("i","logo",d);await idbDel("m","u:logo");(S.cfg||(S.cfg={})).logo=1;save();render()}};
     if($("#lgx"))$("#lgx").onclick=async()=>{delete S.cfg.logo;await idbDel("i","logo");memDrop("logo");save();render()};
@@ -1925,6 +1925,22 @@ async function cfMove(n){const o=SY.c;let ok=0,bad=0,err="";syBusy=1;syNow.on=1;
   SY.set(n);syVer=null;busyMsg("Đang kiểm tra lại…");await cfAdopt();busyEnd();syBusy=0;syNow.on=0;render();
   alert(`✓ Đã chuyển sang Cloudflare: ${rows.length} báo cáo, ${src.size} ảnh (${L.length} ảnh chép mới).`+(mv.ok?"\nCác máy khác sẽ tự chuyển theo khi mở app.":"\nMáy khác hãy mở lại link kết nối mới (🔗 Gửi link kết nối)."));syNow()}
  catch(e){busyEnd();syBusy=0;syNow.on=0;SY.set(o);alert("Không chuyển được: "+(e&&e.message||e)+"\nVẫn đang dùng Supabase, dữ liệu không đổi.")}}
+/* ===== Gửi báo cáo Final để Quản lý duyệt (tài khoản xem chỉ thấy bản đã duyệt) ===== */
+const apcOn=()=>syOn()&&syCF()&&SY.c.tok&&SY.c.user&&!isDrop()&&!isPPS()&&!isInl()&&!isIpc();
+const apcHTML=()=>apcOn()?`<div class=c id=apc><h2>📋 Duyệt báo cáo</h2><p class=tip>Đang kiểm tra trạng thái…</p></div>`:"";
+const fmtDT=t=>t?new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"";
+async function apcLoad(){const box=$("#apc");if(!box)return;const id=S.id;let ap=null,err="";
+ try{const r=await fetch(syU("/api/approval?rid="+encodeURIComponent(id)),{headers:syH()});const j=await r.json().catch(()=>({}));if(r.status===404&&!("appr" in j)){box.remove();return}/* máy chủ cũ chưa có chức năng duyệt */if(!r.ok)throw new Error(j.message||("lỗi "+r.status));ap=j.appr}catch(e){err=e.message}
+ if(!$("#apc")||S.id!==id)return;const st=ap&&ap.status,ed=st==="approved"&&ap.aup&&S.updated>ap.aup+2000;
+ const L={pending:"⏳ Đang chờ Quản lý duyệt",approved:"✅ Đã duyệt",returned:"↩ Bị trả lại — sửa rồi gửi duyệt lại"};
+ box.innerHTML=`<h2>📋 Duyệt báo cáo</h2>${err?`<p class=tip style="color:var(--bad)">Không đọc được trạng thái: ${esc(err)}</p>`:`<p style="margin:0 0 6px"><b>${st?L[st]:"Chưa gửi duyệt"}</b>${ap&&st==="pending"&&ap.sat?` <span class=tip>· gửi lúc ${fmtDT(ap.sat)}</span>`:""}${ap&&st!=="pending"&&ap.rname?` <span class=tip>· ${esc(ap.rname)} ${fmtDT(ap.rat)}</span>`:""}</p>`}
+  ${ap&&ap.note&&st!=="pending"?`<p style="margin:0 0 8px;padding:8px 10px;background:#fff8e1;border-radius:6px;color:#333">📝 ${esc(ap.note)}</p>`:""}${ed?`<p class=tip style="color:var(--bad)">Bạn đã sửa báo cáo sau khi duyệt — người xem vẫn thấy bản đã duyệt. Gửi duyệt lại để cập nhật.</p>`:""}
+  ${isRO(S.id)?`<p class=tip>Báo cáo của người khác — người phụ trách gửi duyệt.</p>`:st==="pending"&&!ed?`<button class="b g" id=apsend style="width:100%">📨 Gửi lại (đã sửa thêm)</button>`:`<button class="b y" id=apsend style="width:100%">📨 ${st==="approved"&&!ed?"Gửi duyệt lại":"Gửi báo cáo để duyệt"}</button>`}
+  <p class=tip style="margin-top:6px">Quản lý duyệt xong thì tài khoản xem mới thấy báo cáo, đúng bản lúc duyệt.</p>`;
+ const b=$("#apsend");if(b)b.onclick=async()=>{if(!navigator.onLine)return alert("Cần có mạng để gửi duyệt.");if(!confirm("Gửi báo cáo "+(S.cover.po||"")+" để Quản lý duyệt?"))return;b.disabled=true;
+  try{busyMsg("Đang đưa báo cáo mới nhất lên máy chủ…");await save();await syUp(S,m=>busyMsg(m));busyMsg("Đang gửi duyệt…");
+   const r=await fetch(syU("/api/submit"),{method:"POST",headers:syH(1),body:JSON.stringify({rid:S.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("lỗi "+r.status));busyEnd();toast("✓ Đã gửi duyệt");apcLoad()}
+  catch(e){busyEnd();b.disabled=false;alert("Không gửi duyệt được: "+(e&&e.message||e))}}}
 /* ===== Người phụ trách báo cáo: báo cáo của người khác chỉ được xem (mở trong thư viện) ===== */
 const OWN={get m(){try{return JSON.parse(localStorage.getItem("fir_own")||"{}")}catch(e){return{}}},set(o){try{localStorage.setItem("fir_own",JSON.stringify(o))}catch(e){}}};
 const isRO=id=>{const c=SY.c,u=c&&c.user;if(!u||u.role==="admin"||!c.tok)return false;const o=OWN.m[id];return!!o&&o.u!==u.id};
@@ -1949,7 +1965,7 @@ function cmUI(){const b=$("#cmb"),l=$("#lib"),on=syOn()&&syCF();if(l)l.hidden=tr
 setInterval(()=>{if(document.visibilityState==="visible")cmPoll()},30000);
 /* ===== Trang cá nhân (nút hình chân dung ở góc trên) ===== */
 const AVA='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#cfd8e3"/><circle cx="20" cy="15.5" r="7.2" fill="#7d8b9c"/><path d="M5.5 40c1.2-8.6 7.3-13.6 14.5-13.6S33.3 31.4 34.5 40z" fill="#7d8b9c"/></svg>';
-async function renderMe(a){$("#ttl").textContent="Trang cá nhân";$("#back").hidden=false;const c=SY.c||{},u=c.user,RL={admin:"Admin",inspector:"Kiểm hàng",viewer:"Xem & bình luận"},n=(await allReports()).filter(r=>!isRO(r.id)).length,dqn=syOn()?Object.keys(dq()).length:0;
+async function renderMe(a){$("#ttl").textContent="Trang cá nhân";$("#back").hidden=false;const c=SY.c||{},u=c.user,RL={admin:"Admin",manager:"Quản lý (duyệt báo cáo)",inspector:"Kiểm hàng",viewer:"Xem & bình luận"},n=(await allReports()).filter(r=>!isRO(r.id)).length,dqn=syOn()?Object.keys(dq()).length:0;
  a.innerHTML=`<div class=c style="text-align:center;padding-top:22px"><span class=ava style="width:96px;height:96px;margin:0 auto 10px">${AVA}</span>
   <h2 style="margin:0">${esc(u?u.name||u.login:syOn()?"Kết nối bằng khóa":"Chưa đăng nhập")}</h2>${u?`<p class=tip style="margin:4px 0 0">@${esc(u.login||"")} · <b>${RL[u.role]||esc(u.role)}</b>${u.scope==="inl"?" · chỉ báo cáo Inline":""}${u.fix?" · được chụp ảnh đã sửa":""}</p>`:""}
   <p class=tip style="margin:8px 0 0">${n} báo cáo của tôi trên máy này${syOn()?` · ${dqn?`<b style="color:#c0392b">${dqn} đang chờ đồng bộ</b>`:"✓ đã đồng bộ"}`:""}</p></div>
@@ -1981,7 +1997,7 @@ async function loginGate(a){$("#ttl").textContent="Đăng nhập";$("#back").hid
   const b=$("#gok");b.disabled=true;b.textContent="Đang đăng nhập…";msg("");
   try{const r=await fetch(url+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login,pass})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("lỗi "+r.status));
    try{localStorage.setItem("fir_lastu",login);if(url!==SRVMAP[location.hostname])localStorage.setItem("fir_srv",url)}catch(e){}
-   if(j.user.role==="viewer"){try{localStorage.setItem("fir_portal",JSON.stringify({url,tok:j.token,user:j.user}))}catch(e){}location.href="portal.html";return}
+   if(j.user.role==="viewer"||j.user.role==="manager"){try{localStorage.setItem("fir_portal",JSON.stringify({url,tok:j.token,user:j.user}))}catch(e){}location.href="portal.html";return}
    b.textContent="Đang đồng bộ…";const code=await guessCode(url,j.token);SY.set({url,code,tok:j.token,user:j.user});
    const o=dq();for(const x of await allReports())o[x.id]="u"+Date.now();dqS(o);
    try{await cfHeal()}catch(e){}V={p:"list"};await render();toast("✓ Xin chào "+(j.user.name||login)+" — đang đồng bộ");syStart();syNow();if(j.user.must)setTimeout(()=>portal("pw"),1200)}
