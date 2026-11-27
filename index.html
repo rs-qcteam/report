@@ -200,7 +200,7 @@ const SEC=[["box","Box Selection","Chọn thùng"],["pack","Packaging Check","Ki
 const DSEC=[["dpk","Packaging Before Test","Đóng gói trước khi test"],["dwt","Weight Photos","Cân nặng thùng & sản phẩm"],["ddim","Packaging Dim","Kích thước thùng"],["dcor","Drop Test – Corner","Thả rơi – Góc"],["dfac","Drop Test – Face","Thả rơi – Mặt"],["dedg","Drop Test – Edges","Thả rơi – Cạnh"],["dopen","Open Box After Tested","Khui thùng sau khi test"],["dinb","Inner Box Photos","Thùng chèn bên trong (kích thước inner box)"],["dmat","Packing Materials","Vật tư đóng gói"],["dcmp","Loose Components","Chi tiết rời"],["dman","Manual (AI)","Hướng dẫn lắp ráp (HDLR)"],["dpph","Product After Unbox","Sản phẩm sau khi khui thùng"]];
 const PSEC=[["pcov","Cover Photo","Ảnh trang bìa"],["pms","Master Samples at Factory","Mẫu kí lưu tại nhà máy"],["ppro","Product Photos","Hình sản phẩm"],["pww","WW Product Photos","Hình sản phẩm chưa sơn"],["podim","Overall Dim","Kích thước tổng thể"],["pdim","Details Dim Measure","Đo kích thước chi tiết"],["pmat","Materials","Vật liệu"],["pkd","KD Component – HW","Chi tiết tháo rời & ngũ kim"],["pdraw","Product Drawing","Bản vẽ sản phẩm"],["pwatch","Production Watch Out","Lưu ý cho sản xuất"]];
 const ASEC=[...SEC,...DSEC,...PSEC],isDrop=r=>(r||S||{}).type==="drop",isPPS=r=>(r||S||{}).type==="pps",isInl=r=>(r||S||{}).type==="inl",isOne=r=>isDrop(r)||isPPS(r),isDK=k=>/^(i([df]:|new$)|c:)/.test(k)||DSEC.some(z=>z[0]===k)||PSEC.some(z=>z[0]===k),SECS=()=>isInl()?inlSecs():isIpc()?ipcSecs():isDrop()?DSEC:isPPS()?PSEC:SEC;
-const APPV="v89";const $=s=>document.querySelector(s);
+const APPV="v90";const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let db,S,V={p:"list"},mem={};
@@ -223,7 +223,10 @@ const d2b=u=>new Blob([b64(u)],{type:"image/jpeg"});
 const asBlob=v=>!v?null:typeof v==="string"?(/^data:/.test(v)?d2b(v):null):(v.size?v:null);
 const memDrop=id=>{const u=mem[id];if(typeof u==="string"&&u.startsWith("blob:"))URL.revokeObjectURL(u);delete mem[id]};
 const memSet=(id,bl)=>{memDrop(id);return mem[id]=URL.createObjectURL(bl)};
-async function imgBlob(id){if(!id)return null;const v=asBlob(await idbGet("i",id));if(v)return v;return(await fromOrig(id))||(await syImgDown(id))||null}
+/* ===== Chế độ xem báo cáo (index.html#view=<id>&k=<item>): dựng đúng các trang như file PDF từ dữ liệu trên máy chủ — dùng trong Thư viện cho Quản lý / tài khoản xem ===== */
+const VIEWM=/^#view=/.test(location.hash),VW={url:"",h:{},code:""};
+async function viewBlob(id){try{const r=await fetch(VW.url+"/storage/v1/object/authenticated/photos/"+encodeURIComponent(VW.code)+"/"+encodeURIComponent(id)+".jpg",{headers:VW.h});if(!r.ok)return null;const b=await r.blob();return b.size?new Blob([b],{type:"image/jpeg"}):null}catch(e){return null}}
+async function imgBlob(id){if(!id)return null;if(VIEWM)return id==="logo"?null:viewBlob(id);const v=asBlob(await idbGet("i",id));if(v)return v;return(await fromOrig(id))||(await syImgDown(id))||null}
 const imgP={};
 /* chạy song song tối đa n việc (giữ đúng thứ tự kết quả) */
 const IOSD=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -1504,6 +1507,7 @@ await Promise.all([...document.querySelectorAll("#print img")].filter(i=>!/^pptx
 /* ảnh dọc: hiện trọn ảnh (không cắt) */
 document.querySelectorAll("#print img:not(.lg):not(.fp)").forEach(i=>{if(i.naturalWidth&&i.naturalHeight>i.naturalWidth*1.05){i.style.objectFit="contain";i.style.background="#fff"}});
 fitAll();
+if(mode===3)return;
 if(mode===2){await savePptx();return}
 if(mode){alert("Ở hộp thoại in tiếp theo: chọn Hướng = Ngang (Landscape), Lề = Không, Tỷ lệ = Vừa trang, rồi Lưu dưới dạng PDF.");print();return}
 await savePdf()};
@@ -1939,7 +1943,7 @@ async function apcLoad(){const box=$("#apc");if(!box)return;const id=S.id;let ap
   <p class=tip style="margin-top:6px">Quản lý duyệt xong thì tài khoản xem mới thấy báo cáo, đúng bản lúc duyệt.</p>`;
  const b=$("#apsend");if(b)b.onclick=async()=>{if(!navigator.onLine)return alert("Cần có mạng để gửi duyệt.");if(!confirm("Gửi báo cáo "+(S.cover.po||"")+" để Quản lý duyệt?"))return;b.disabled=true;
   try{busyMsg("Đang đưa báo cáo mới nhất lên máy chủ…");await save();await syUp(S,m=>busyMsg(m));busyMsg("Đang gửi duyệt…");
-   const r=await fetch(syU("/api/submit"),{method:"POST",headers:syH(1),body:JSON.stringify({rid:S.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("lỗi "+r.status));busyEnd();toast("✓ Đã gửi duyệt");apcLoad()}
+   const r=await fetch(syU("/api/submit"),{method:"POST",headers:syH(1),body:JSON.stringify({rid:S.id,link:new URL("portal.html",location.href).href})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("lỗi "+r.status));busyEnd();toast("✓ Đã gửi duyệt");apcLoad()}
   catch(e){busyEnd();b.disabled=false;alert("Không gửi duyệt được: "+(e&&e.message||e))}}}
 /* ===== Người phụ trách báo cáo: báo cáo của người khác chỉ được xem (mở trong thư viện) ===== */
 const OWN={get m(){try{return JSON.parse(localStorage.getItem("fir_own")||"{}")}catch(e){return{}}},set(o){try{localStorage.setItem("fir_own",JSON.stringify(o))}catch(e){}}};
@@ -2279,6 +2283,29 @@ function syInit(){const h=location.hash.match(/^#sync=(.+)$/);if(h){try{const v=
 async function meRefresh(){const c=SY.c;if(!c||!c.tok||!navigator.onLine||Date.now()-(meRefresh.t||0)<3e5)return;meRefresh.t=Date.now();try{const r=await fetch(syU("/api/me"),{headers:syH()});if(!r.ok)return;const j=await r.json(),n=SY.c;if(j.user&&n&&n.tok===c.tok&&JSON.stringify(n.user)!==JSON.stringify(j.user)){n.user=j.user;SY.set(n);if(V.p==="list"||V.p==="me")render()}}catch(e){}}
 function syStart(){if(!syOn()||syStart.on)return;syStart.on=1;setTimeout(meRefresh,1500);const tick=()=>{if(syOn()&&document.visibilityState==="visible")syNow()};setTimeout(tick,800);setTimeout(()=>{if(syOn())cfHeal()},5000);setInterval(tick,4000);addEventListener("online",tick);document.addEventListener("visibilitychange",tick)}
 
+async function viewMode(){
+ const q=new URLSearchParams(location.hash.slice(1)),rid=q.get("view"),k=q.get("k")||"",post=o=>{try{parent!==window&&parent.postMessage(o,"*")}catch(e){}};
+ document.body.classList.add("vw");const st=document.createElement("style");st.textContent=`body.vw>*:not(#print):not(#vwm){display:none!important}body.vw{background:#e9eaec!important;margin:0;padding:10px 0}#vwm{font:600 16px system-ui;color:#555;text-align:center;padding:40px 16px}`;document.head.append(st);
+ const m=document.createElement("div");m.id="vwm";m.textContent="⏳ Đang tải báo cáo…";document.body.append(m);const msg=t=>{m.textContent=t;post({rvh:300})};
+ /* lấy phiên đăng nhập: ưu tiên do Thư viện (trang cha) gửi sang, sau đó tới phiên đã lưu trên máy */
+ const auth=await new Promise(ok=>{const t=setTimeout(()=>ok(null),1500);addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.rvAuth){clearTimeout(t);ok(e.data.rvAuth)}});post({rvReady:1})});
+ let a=auth;if(!a){try{const p=JSON.parse(localStorage.getItem("fir_portal")||"null");if(p&&p.url&&p.tok)a={url:p.url,h:{"x-token":p.tok}}}catch(e){}}
+ if(!a&&SY.c&&SY.c.url)a={url:SY.c.url,h:syH()};
+ if(!a)return msg("Chưa đăng nhập — mở báo cáo từ Thư viện.");
+ VW.url=String(a.url).replace(/\/+$/,"");VW.h=a.h||{};
+ let j;try{const r=await fetch(VW.url+"/api/report/"+encodeURIComponent(rid),{headers:VW.h});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("lỗi "+r.status))}catch(e){return msg("Không mở được báo cáo: "+e.message)}
+ VW.code=j.code;S=JSON.parse(JSON.stringify(j.data||{}));S.id=j.id;S.cover=S.cover||{};S.cfg=S.cfg||{};S.skus=(S.skus||[]).map(x=>({d:[0,0,0],sec:{},...x}));
+ if(k&&S.skus.some(x=>x.code===k))S.skus=S.skus.filter(x=>x.code===k);
+ const pr=document.createElement("style");pr.textContent=printRules()+`\n#print{display:block!important}#print .P{margin:0 auto 14px!important;box-shadow:0 2px 10px #0003;break-after:auto}`;document.head.append(pr);
+ const vh=()=>{const L=document.querySelectorAll("#print .P"),r=L.length?L[L.length-1].getBoundingClientRect():null;return Math.ceil((r?r.bottom:200)+scrollY+16)};
+ const zoom=()=>{const z=Math.min(1,(innerWidth-12)/1316);$("#print").style.zoom=z;post({rvh:vh()})};
+ const n=(S.skus||[]).reduce((a,x)=>a+Object.values(x.sec||{}).reduce((b,y)=>b+((y&&y.ph)||[]).filter(p=>p&&p.id).length,0),0);msg(`⏳ Đang tải ${n} ảnh…`);
+ try{await doExp0(3)}catch(e){return msg("Không dựng được báo cáo: "+(e&&e.message||e))}
+ busyEnd();m.remove();zoom();addEventListener("resize",zoom);
+ /* link trong báo cáo (Index, Click to review…): cuộn tới trang, không đổi địa chỉ */
+ $("#print").addEventListener("click",e=>{const l=e.target.closest("a[href^='#']");if(!l)return;e.preventDefault();const t=document.getElementById(l.getAttribute("href").slice(1));if(t){const y=t.getBoundingClientRect().top;post({rvScroll:y});t.scrollIntoView({behavior:"smooth"})}});
+ post({rvDone:1,rvh:vh()})}
+if(VIEWM)viewMode();else
 (async()=>{try{db=await openDB();const old=await idbGet("m","s");if(old){old.id=old.id||uid();old.created=old.updated=Date.now();await idbPut("m","r:"+old.id,old);await idbDel("m","s")}
   await bFix();trashAuto();syInit();setTimeout(migrateImgs,4000)}catch(e){alert("Trình duyệt không cho lưu dữ liệu. Hãy mở file bằng Chrome/Safari và đừng dùng chế độ ẩn danh.")}
   S=S||blank();render();netUI();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}})();
