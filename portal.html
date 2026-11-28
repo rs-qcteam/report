@@ -158,12 +158,13 @@ function hl(t,toks){t=String(t||"");if(!toks.length||!t)return esc(t);const n=[.
  for(const k of toks){let i=n.indexOf(k);while(i>=0){for(let j=i;j<i+k.length&&j<on.length;j++)on[j]=1;i=n.indexOf(k,i+k.length)}}
  let o="",m=0;ch.forEach((c,i)=>{if(on[i]&&!m){o+="<mark>";m=1}if(!on[i]&&m){o+="</mark>";m=0}o+=esc(c)});return o+(m?"</mark>":"")}
 /* ===== thư viện: tìm theo PO / tên sản phẩm / nhà máy / khách ===== */
-async function libView(){$("#ttl").textContent=isViewer()?"📚 Báo cáo đã duyệt":"📚 Thư viện báo cáo";const a=$("#app");if(LIB.st===null)LIB.st=ME&&ME.role==="manager"?"pending":"";
+async function libView(){$("#ttl").textContent=isViewer()?"📚 Báo cáo đã duyệt":"📚 Thư viện báo cáo";const a=$("#app");if(LIB.st===null)LIB.st="";
  a.innerHTML=`<div class=c><div class=r><input id=q placeholder="🔍 Tìm PO, item, tên sản phẩm, nhà máy…" value="${esc(LIB.q)}" enterkeyhint=search></div>
  <div class=sfc>${[["","Tất cả"],["po","PO"],["item","Item"],["prod","Sản phẩm"],["fac","Nhà máy"]].map(([k,v])=>`<button class="sf${LIB.f===k?" on":""}" data-f="${k}">${v}</button>`).join("")}</div>
  <div class=r style="margin-top:8px;flex-wrap:wrap;align-items:center"><span class=tip style="margin:0">Xem theo:</span><div class=sfc style="margin:0">${[["po","Từng PO"],["item","Từng item"]].map(([k,v])=>`<button class="sb${LIB.by===k?" on":""}" data-by="${k}">${v}</button>`).join("")}</div></div>
  <div class=r style="margin-top:8px;flex-wrap:wrap">${isViewer()?"":`<select id=ty class=fx style="width:auto"><option value="">Tất cả loại</option>${Object.entries(TYPES).filter(([k])=>!(ME&&ME.scope==="inl")||k==="inl"||k==="ipc").map(([k,v])=>`<option value=${k} ${LIB.type===k?"selected":""}>${v}</option>`).join("")}</select>`}${isViewer()||(ME&&ME.scope==="inl")?"":`<select id=stf class=fx style="width:auto"><option value="">Mọi trạng thái duyệt</option>${[["pending","⏳ Chờ duyệt"],["approved","✅ Đã duyệt"],["returned","↩ Trả lại sửa"],["none","Final chưa gửi duyệt"]].map(([k,v])=>`<option value=${k} ${LIB.st===k?"selected":""}>${v}</option>`).join("")}</select>`}
- <label class=fx style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input type=checkbox id=op style="width:auto" ${LIB.open?"checked":""}> Có bình luận chưa xử lý</label></div></div><div id=lst><p class=empty>Đang tải…</p></div>`;
+ <label class=fx style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input type=checkbox id=op style="width:auto" ${LIB.open?"checked":""}> Có bình luận chưa xử lý</label></div></div><div id=pend></div><div id=lst><p class=empty>Đang tải…</p></div>`;
+ if(isRev()&&!(ME&&ME.scope==="inl"))api("/api/reports?st=pending&limit=100").then(j=>{const n=(j.rows||[]).length,e=$("#pend");if(!e)return;e.innerHTML=n&&LIB.st!=="pending"?`<div class=c style="border-left:5px solid #e0a800;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>⏳ ${n} báo cáo đang chờ bạn duyệt</b><button class="b y" id=pgo style="margin-left:auto">Xem báo cáo chờ duyệt</button></div>`:"";if($("#pgo"))$("#pgo").onclick=()=>{LIB.st="pending";libView()}}).catch(()=>{});
  let t;$("#q").oninput=()=>{clearTimeout(t);t=setTimeout(()=>{LIB.q=$("#q").value.trim();load(0)},300)};if($("#ty"))$("#ty").onchange=()=>{LIB.type=$("#ty").value;load(0)};if($("#stf"))$("#stf").onchange=()=>{LIB.st=$("#stf").value;load(0)};a.querySelectorAll(".sb").forEach(b=>b.onclick=()=>{LIB.by=b.dataset.by;a.querySelectorAll(".sb").forEach(x=>x.classList.toggle("on",x===b));draw()});a.querySelectorAll(".sf").forEach(b=>b.onclick=()=>{LIB.f=b.dataset.f;a.querySelectorAll(".sf").forEach(x=>x.classList.toggle("on",x===b));load(0)});$("#op").onchange=()=>{LIB.open=$("#op").checked;load(0)};
  async function load(off){try{const ps=new URLSearchParams({q:LIB.q,limit:40,offset:off});if(LIB.type)ps.set("type",LIB.type);if(LIB.open)ps.set("open","1");if(LIB.f)ps.set("f",LIB.f);if(LIB.st)ps.set("st",LIB.st);const j=await api("/api/reports?"+ps);
    if(j.reindex>0){await api("/api/reindex",{});return load(off)}LIB.rows=off?LIB.rows.concat(j.rows):j.rows;LIB.more=j.rows.length===40;LIB.total=j.ranked&&LIB.q?j.total:null;LIB.exact=j.exact;draw()}catch(e){$("#lst").innerHTML=`<p class="empty err">${esc(e.message)}</p>`}}
@@ -228,12 +229,16 @@ function rvClear(){const h=$("#rvhost");if(h)h.innerHTML=""}
 function rvFrame(){if(!rvOK()){rvClear();return}const src="index.html#view="+encodeURIComponent(R.id)+(V.k?"&k="+encodeURIComponent(V.k):""),h=rvHost(),f=$("#rvf");if(f&&f.dataset.src===src)return;
  h.innerHTML=`<div style="max-width:1340px;margin:0 auto;padding:0 8px 24px"><iframe id=rvf title="Báo cáo" style="width:100%;height:70vh;border:0;display:block;background:#e9eaec;border-radius:10px"></iframe></div>`;const n=$("#rvf");n.dataset.src=src;n.src=src}
 const rvCnt=()=>{const o={};for(const x of roots())if(x.pid){o[x.pid]=o[x.pid]||{o:0,n:0};o[x.pid].n++;if(x.status==="open")o[x.pid].o++}return o};
+/* báo cho khung biết đang nhìn tới đâu → chỉ tải ảnh quanh vùng đó */
+const rvVis=()=>{const f=$("#rvf");if(!f)return;const t=f.getBoundingClientRect().top;rvPost({rvVis:{top:-t,bottom:innerHeight-t}})};
+let rvT=0;addEventListener("scroll",()=>{if(rvT)return;rvT=setTimeout(()=>{rvT=0;rvVis()},150)},{passive:true});addEventListener("resize",()=>setTimeout(rvVis,200));
 const rvPost=m=>{const f=$("#rvf");if(f&&f.contentWindow)f.contentWindow.postMessage(m,location.origin)};
 function rvPdf(){const b=$("#rvpdf");if(b){b.disabled=true;b.textContent="⏳ Đang tạo PDF…"}rvPost({rvPdf:1})}
 addEventListener("message",e=>{if(e.origin!==location.origin)return;const f=$("#rvf");if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
  if(d.rvReady)rvPost({rvAuth:{url:SE.url,h:H()}});
  if(d.rvh)f.style.height=Math.max(260,d.rvh)+"px";
- if(d.rvDone)rvPost({rvCnt:rvCnt()});
+ if(d.rvDone){rvPost({rvCnt:rvCnt()});rvVis()}
+ if(d.rvProg){const b=$("#rvpdf");if(b)b.textContent="⏳ "+d.rvProg}
  if(d.rvPhoto&&R){const p=R.P.find(x=>x.id===d.rvPhoto);if(p)photoMod(p)}
  if(d.rvScroll!=null)scrollTo({top:f.getBoundingClientRect().top+scrollY+d.rvScroll-60,behavior:"smooth"});
  if(d.rvFile||d.rvFileErr){const b=$("#rvpdf");if(b){b.disabled=false;b.textContent="📄 Tải file PDF"+(V.k?" (item "+V.k+")":"")}
