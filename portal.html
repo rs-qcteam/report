@@ -124,9 +124,10 @@ const lazy=root=>root.querySelectorAll("img[data-id]").forEach(i=>IO.observe(i))
 /* ===== đăng nhập ===== */
 function loginView(msg){$("#bk").hidden=true;$("#usr").hidden=true;$("#ttl").textContent="Đăng nhập";const a=ls.get("fir_sync")||{},q=new URLSearchParams(location.hash.slice(1));const url=q.get("s")||(ls.get("fir_portal")||{}).url||a.url||DEFSRV();
  $("#app").innerHTML=`<div class=c style="max-width:420px;margin:30px auto"><h2>📚 Thư viện báo cáo kiểm hàng</h2><p class=tip>Đăng nhập bằng tài khoản admin cấp cho bạn.</p>
- <label>Địa chỉ máy chủ</label><input id=lu value="${esc(url)}" placeholder="https://….workers.dev">
+ <div id=lub ${url?"hidden":""}><label>Địa chỉ máy chủ</label><input id=lu value="${esc(url)}" placeholder="https://….workers.dev"></div>
  <label>Tên đăng nhập</label><input id=ll autocomplete=username autocapitalize=none><label>Mật khẩu</label><input id=lp type=password autocomplete=current-password>
- <p class=err id=le>${esc(msg||"")}</p><button class="b y" id=lg style="width:100%">Đăng nhập</button></div>`;
+ <p class=err id=le>${esc(msg||"")}</p><button class="b y" id=lg style="width:100%">Đăng nhập</button>${url?`<p style="text-align:right;margin:10px 0 0"><a href="#" id=lus class=tip style="font-size:12px">⚙ Đổi máy chủ (chỉ admin)</a></p>`:""}</div>`;
+ if($("#lus"))$("#lus").onclick=e=>{e.preventDefault();$("#lub").hidden=false;$("#lus").parentElement.remove();$("#lu").focus()};
  const go=async()=>{const url=$("#lu").value.trim(),login=$("#ll").value.trim(),pass=$("#lp").value;if(!/^https?:\/\//.test(url))return $("#le").textContent="Nhập địa chỉ máy chủ (https://…)";$("#lg").disabled=true;$("#le").textContent="";
   try{const r=await fetch(url.replace(/\/+$/,"")+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login,pass})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||"Lỗi "+r.status);
    ls.set("fir_portal",{url,tok:j.token,user:j.user});SE=sess();ME=j.user;start()}catch(e){$("#le").textContent=e.message||"Không kết nối được máy chủ"}$("#lg").disabled=false};
