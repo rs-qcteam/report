@@ -3,128 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Reunion Sources — Kiểm hàng nội thất</title>
-<meta name="description" content="Reunion Sources — kiểm tra chất lượng nội thất ngoài trời và trong nhà tại Việt Nam.">
-<meta name="theme-color" content="#3b3b3b">
+<title>Reunion Sources</title>
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--ink:#1f2328;--mut:#5e6670;--bg:#f6f3ee;--card:#fff;--acc:#ffd200;--dark:#2f2f2f;--line:#e5e0d6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
-a{color:inherit}
-header{position:sticky;top:0;z-index:20;background:#2f2f2fee;backdrop-filter:blur(8px);color:#fff}
-.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 16px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.3px;font-size:18px;white-space:nowrap}
-.brand img{width:36px;height:36px;border-radius:9px}
-.links{display:flex;gap:18px;margin-left:auto}.links a{text-decoration:none;opacity:.85;font-weight:600;font-size:15px}.links a:hover{opacity:1;color:var(--acc)}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 20px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn.y{background:var(--acc);color:#222}.btn.y:hover{filter:brightness(.95)}
-.btn.o{background:transparent;color:#fff;border:2px solid #ffffffaa}.btn.o:hover{border-color:#fff}
-.btn.d{background:var(--dark);color:#fff}
-.hero{position:relative;min-height:min(78vh,720px);display:flex;align-items:center;overflow:hidden;color:#fff;background:#3b3b3b}
-.hero .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.hero .sl.on{opacity:1}
-.hero .sl img{width:100%;height:100%;object-fit:cover}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000000b0 0%,#00000066 45%,#00000010 100%)}
-.hero .in{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:60px 16px;width:100%}
-.hero h1{font-size:clamp(30px,5vw,56px);line-height:1.1;margin:0 0 14px;max-width:680px}
-.hero p{font-size:clamp(16px,2vw,19px);max-width:560px;margin:0 0 26px;opacity:.95}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-.dots{position:absolute;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px}.dots button{width:10px;height:10px;border-radius:50%;border:0;background:#ffffff70;cursor:pointer;padding:0}.dots button.on{background:var(--acc)}
-section{padding:64px 16px}.wrap{max-width:1180px;margin:0 auto}
-.sh{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}.sh h2{font-size:clamp(24px,3.4vw,34px);margin:0}.sh p{margin:0;color:var(--mut);flex:1;min-width:240px}
-.tag{display:inline-block;background:#ffd20033;color:#7a5d00;font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;border-radius:99px;padding:4px 12px;margin-bottom:8px}
-.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.gal figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0000000f;transition:transform .2s,box-shadow .2s}
-.gal figure:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0000001c}
-.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e9e4da}
-.gal figcaption{padding:10px 14px 14px;font-weight:700}.gal figcaption small{display:block;font-weight:400;color:var(--mut)}
-.alt{background:#fff}
-.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.svc div{background:var(--bg);border-radius:14px;padding:22px}.svc b{display:block;font-size:18px;margin:8px 0 6px}.svc p{margin:0;color:var(--mut)}.svc i{font-style:normal;font-size:30px}
-.band{background:var(--dark);color:#fff;text-align:center}.band h2{margin:0 0 10px;font-size:clamp(22px,3vw,30px)}.band p{opacity:.85;margin:0 0 22px}
-footer{background:#222;color:#bbb;padding:26px 16px;font-size:14px}footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}footer b{color:#fff}
-.who{font-size:13px;opacity:.85;white-space:nowrap}
-@media(max-width:900px){.gal{grid-template-columns:repeat(2,1fr)}.svc{grid-template-columns:1fr}.links{display:none}.nav{gap:10px}}
-@media(max-width:480px){.brand span{display:none}.btn{padding:10px 14px;font-size:14px}section{padding:44px 16px}}
-.hero .tag{background:#000000aa;color:#ffd200}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e1e1e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--hh);display:flex;align-items:center;gap:22px;padding:env(safe-area-inset-top) max(18px,calc(50% - 680px)) 0;background:#fff;color:#555;box-shadow:0 1px 0 #0000000f}
+:root{--hh:100px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#222;margin-right:auto}
+.brand img{width:44px;height:44px;object-fit:contain}
+.brand span{font:500 11px/1 system-ui,sans-serif;letter-spacing:2.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:11px 20px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;background:#2f2f2f;color:#fff}
+.btn:hover{background:#000}
+.who{font-size:14px;color:#777;white-space:nowrap}
+.show{position:fixed;left:0;right:0;bottom:0;top:calc(var(--hh) + env(safe-area-inset-top));overflow:hidden;background:#eee}
+.sl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.sl.on{opacity:1}
+.sl img{width:100%;height:100%;object-fit:cover;display:block}
+.nv{position:fixed;top:calc(50% + var(--hh)/2);transform:translateY(-50%);z-index:5;width:56px;height:96px;border:0;border-radius:12px;background:#0005;color:#fff;font:300 60px/1 system-ui;cursor:pointer;padding:0 0 8px}
+.nv:hover{background:#000a}.nvp{left:12px}.nvn{right:12px}
+.dots{position:fixed;z-index:5;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;background:#ffffffa0;cursor:pointer;padding:0;box-shadow:0 0 3px #0006}.dots button.on{background:#fff}
+@media(max-width:520px){:root{--hh:72px}.brand img{width:34px;height:34px}.brand span{font-size:9px;letter-spacing:1.5px}header{gap:12px}.btn{padding:10px 14px;font-size:14px}.nv{width:40px;height:70px;font-size:44px}.who{display:none}}
 </style>
 </head>
 <body>
-<header><div class="nav">
- <a class="brand" href="#top"><img src="icon-192.png" alt=""><span>Reunion Sources</span></a>
- <nav class="links"><a href="#outdoor">Ngoài trời</a><a href="#indoor">Trong nhà</a><a href="#services">Dịch vụ</a></nav>
+<header>
+ <a class="brand" href="./"><img src="icon-192.png" alt=""><span>REUNION SOURCES</span></a>
  <span id="lgw"></span>
- <a class="btn y" id="login" href="app.html">🔑 Đăng nhập</a>
-</div></header>
-
-<div class="hero" id="top">
- <div class="sl on"><img src="home/hero.jpg" data-alt="home/hero.svg" alt=""></div>
- <div class="sl"><img src="home/outdoor-1.jpg" data-alt="home/outdoor-1.svg" alt=""></div>
- <div class="sl"><img src="home/indoor-1.jpg" data-alt="home/indoor-1.svg" alt=""></div>
- <div class="in">
-  <span class="tag">Reunion Sources · Việt Nam</span>
-  <h1>Kiểm tra chất lượng nội thất ngoài trời &amp; trong nhà</h1>
-  <p>Báo cáo kiểm hàng minh bạch, có hình ảnh từng công đoạn — từ nhà máy tới container.</p>
-  <div class="cta"><a class="btn y" href="app.html" id="login2">🔑 Đăng nhập hệ thống báo cáo</a><a class="btn o" href="#outdoor">Xem sản phẩm</a></div>
- </div>
- <div class="dots"></div>
+ <a class="btn" id="login" href="app.html">🔑 Đăng nhập</a>
+</header>
+<div class="show">
+ <div class="sl on"><img src="home/photo-1.jpg" alt="Nội thất phòng ăn"></div>
+ <div class="sl"><img src="home/photo-2.jpg" alt="Bàn ăn mặt đá"></div>
 </div>
-
-<section id="outdoor"><div class="wrap">
- <div class="sh"><div><span class="tag">Outdoor</span><h2>Nội thất ngoài trời</h2></div><p>Bàn ghế sân vườn, ghế tắm nắng, dù che và bộ sofa ngoài trời — gỗ tự nhiên, nhôm, mây nhựa.</p></div>
- <div class="gal">
-  <figure><img src="home/outdoor-1.jpg" data-alt="home/outdoor-1.svg" alt="" loading="lazy"><figcaption>Bộ bàn ghế sân vườn<small>Gỗ tự nhiên</small></figcaption></figure>
-  <figure><img src="home/outdoor-2.jpg" data-alt="home/outdoor-2.svg" alt="" loading="lazy"><figcaption>Ghế tắm nắng<small>Hồ bơi &amp; resort</small></figcaption></figure>
-  <figure><img src="home/outdoor-3.jpg" data-alt="home/outdoor-3.svg" alt="" loading="lazy"><figcaption>Sofa ngoài trời<small>Đệm chống nước</small></figcaption></figure>
-  <figure><img src="home/outdoor-4.jpg" data-alt="home/outdoor-4.svg" alt="" loading="lazy"><figcaption>Bàn ăn ngoài trời<small>Gỗ teak &amp; acacia</small></figcaption></figure>
- </div>
-</div></section>
-
-<section id="indoor" class="alt"><div class="wrap">
- <div class="sh"><div><span class="tag">Indoor</span><h2>Nội thất trong nhà</h2></div><p>Sofa, bàn ăn, phòng ngủ, kệ và bàn làm việc — gỗ sồi, óc chó, veneer và MDF.</p></div>
- <div class="gal">
-  <figure><img src="home/indoor-1.jpg" data-alt="home/indoor-1.svg" alt="" loading="lazy"><figcaption>Phòng khách<small>Sofa &amp; bàn trà</small></figcaption></figure>
-  <figure><img src="home/indoor-2.jpg" data-alt="home/indoor-2.svg" alt="" loading="lazy"><figcaption>Phòng ăn<small>Bàn ăn &amp; ghế</small></figcaption></figure>
-  <figure><img src="home/indoor-3.jpg" data-alt="home/indoor-3.svg" alt="" loading="lazy"><figcaption>Phòng ngủ<small>Giường &amp; tủ đầu giường</small></figcaption></figure>
-  <figure><img src="home/indoor-4.jpg" data-alt="home/indoor-4.svg" alt="" loading="lazy"><figcaption>Kệ &amp; bàn làm việc<small>Văn phòng tại nhà</small></figcaption></figure>
- </div>
-</div></section>
-
-<section id="services"><div class="wrap">
- <div class="sh"><div><span class="tag">QC</span><h2>Dịch vụ kiểm hàng</h2></div><p>Kiểm tra theo tiêu chuẩn AQL, báo cáo xuất PDF / PowerPoint, khách hàng xem và bình luận trực tuyến.</p></div>
- <div class="svc">
-  <div><i>📋</i><b>Kiểm hàng Final</b><p>Kiểm tra trước khi xuất hàng: số lượng, đóng gói, mã vạch, màu sắc, kích thước, lắp ráp và lỗi.</p></div>
-  <div><i>🏭</i><b>Kiểm Inline</b><p>Kiểm tra trong quá trình sản xuất theo từng công đoạn, phát hiện lỗi sớm và theo dõi hàng đã sửa.</p></div>
-  <div><i>📦</i><b>Drop test &amp; PPS</b><p>Thử rơi thùng hàng và duyệt mẫu trước sản xuất, kèm hình ảnh và số đo chi tiết.</p></div>
- </div>
-</div></section>
-
-<section class="band"><div class="wrap">
- <h2>Khách hàng &amp; nhân viên Reunion Sources</h2>
- <p>Đăng nhập để làm báo cáo, duyệt báo cáo, xem và tải báo cáo PDF.</p>
- <a class="btn y" href="app.html" id="login3">🔑 Đăng nhập</a>
-</div></section>
-
-<footer><div class="wrap"><b>Reunion Sources</b><span>Kiểm tra chất lượng nội thất · Việt Nam</span><span style="margin-left:auto">© <span id="yr"></span> Reunion Sources</span></div></footer>
-
+<button class="nv nvp" aria-label="Ảnh trước">‹</button><button class="nv nvn" aria-label="Ảnh sau">›</button>
+<div class="dots"></div>
 <script src="i18n.js"></script>
 <script>
-/* ảnh: dùng home/*.jpg nếu có (ảnh thật do bạn chép vào), không có thì dùng ảnh minh họa .svg */
-document.querySelectorAll("img[data-alt]").forEach(i=>{const f=()=>{if(i.dataset.alt&&!i.src.endsWith(i.dataset.alt)){i.onerror=null;i.src=i.dataset.alt}};i.onerror=f;if(i.complete&&!i.naturalWidth)f()});
-/* trình chiếu ảnh đầu trang */
-const SL=[...document.querySelectorAll(".hero .sl")],DT=document.querySelector(".dots");let cur=0;
+const SL=[...document.querySelectorAll(".sl")],DT=document.querySelector(".dots");let cur=0,tm=0;
 SL.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Ảnh "+(i+1));b.onclick=()=>show(i);DT.append(b)});
-function show(i){cur=i;SL.forEach((s,k)=>s.classList.toggle("on",k===i));DT.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===i))}
-show(0);setInterval(()=>show((cur+1)%SL.length),6000);
-document.getElementById("yr").textContent=new Date().getFullYear();
+function show(i){cur=(i+SL.length)%SL.length;SL.forEach((s,k)=>s.classList.toggle("on",k===cur));DT.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===cur));clearInterval(tm);tm=setInterval(()=>show(cur+1),6000)}
+document.querySelector(".nvp").onclick=()=>show(cur-1);document.querySelector(".nvn").onclick=()=>show(cur+1);
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});addEventListener("touchend",e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));tx=null});
+show(0);
 /* đã đăng nhập → nút thành "Vào app" / "Thư viện báo cáo" */
 (function(){let a=null,p=null;try{a=JSON.parse(localStorage.getItem("fir_sync")||"null");p=JSON.parse(localStorage.getItem("fir_portal")||"null")}catch(e){}
  const u=(a&&a.tok&&a.user)||(p&&p.tok&&p.user);if(!u)return;
- const lib=!(a&&a.tok)||u.role==="viewer"||u.role==="manager",href=lib?"portal.html":"app.html",txt=lib?"📚 Thư viện báo cáo":"📋 Vào app báo cáo";
- for(const id of ["login","login2","login3"]){const e=document.getElementById(id);if(e){e.href=href;e.textContent=txt}}
- const w=document.createElement("span");w.className="who";w.textContent="👤 "+(u.name||u.login||"");document.getElementById("lgw").after(w)})();
-document.getElementById("lgw").append(I18N.button());
+ const lib=!(a&&a.tok)||u.role==="viewer"||u.role==="manager",e=document.getElementById("login");e.href=lib?"portal.html":"app.html";e.textContent=lib?"📚 Thư viện báo cáo":"📋 Vào app báo cáo";
+ const w=document.createElement("span");w.className="who";w.textContent="👤 "+(u.name||u.login||"");document.getElementById("lgw").before(w)})();
+document.getElementById("lgw").append(I18N.button("dark"));
 I18N.observe(document.body);
 </script>
 </body>
