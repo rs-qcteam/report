@@ -17,6 +17,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--hh);display:f
 .brand span{font:500 11px/1 system-ui,sans-serif;letter-spacing:2.5px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:11px 20px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;background:#2f2f2f;color:#fff}
 .btn:hover{background:#000}
+.btn.out{background:#fff;color:#333;border:1px solid #ccc}.btn.out:hover{background:#f3f3f3}
+[hidden]{display:none!important}
 .who{font-size:14px;color:#777;white-space:nowrap}
 main{min-height:100vh;padding:calc(var(--hh) + env(safe-area-inset-top) + 40px) 24px 40px;display:flex;align-items:center;justify-content:center;background:#fff}
 .show{width:100%;max-width:1280px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -24,7 +26,7 @@ main{min-height:100vh;padding:calc(var(--hh) + env(safe-area-inset-top) + 40px) 
 .ph{aspect-ratio:1/1;max-height:calc(100vh - var(--hh) - 90px);overflow:hidden;border-radius:6px;background:#f2f2f2;box-shadow:0 6px 24px #0000001a}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
 .ph:hover img{transform:scale(1.04)}
-@media(max-width:520px){:root{--hh:72px}.brand img{width:34px;height:34px}.brand span{font-size:9px;letter-spacing:1.5px}header{gap:12px}.btn{padding:10px 14px;font-size:14px}main{padding:calc(var(--hh) + env(safe-area-inset-top) + 16px) 14px 20px;align-items:flex-start}.show,.show.n2{grid-template-columns:1fr;gap:14px}.ph{aspect-ratio:4/3;max-height:none}.who{display:none}}
+@media(max-width:520px){:root{--hh:72px}.brand img{width:34px;height:34px}.brand span{font-size:9px;letter-spacing:1.5px}header{gap:12px}.btn{padding:10px 14px;font-size:14px}main{padding:calc(var(--hh) + env(safe-area-inset-top) + 16px) 14px 20px;align-items:flex-start}.show,.show.n2{grid-template-columns:1fr;gap:14px}.ph{aspect-ratio:4/3;max-height:none}.who{display:none}.btn.out span{display:none}.btn.out{padding:10px 11px}}
 </style>
 </head>
 <body>
@@ -32,6 +34,7 @@ main{min-height:100vh;padding:calc(var(--hh) + env(safe-area-inset-top) + 40px) 
  <a class="brand" href="./"><img src="icon-192.png" alt=""><span>REUNION SOURCES</span></a>
  <span id="lgw"></span>
  <a class="btn" id="login" href="app.html">🔑 Đăng nhập</a>
+ <button class="btn out" id="logout" hidden>🚪 <span>Đăng xuất</span></button>
 </header>
 <main><div class="show">
  <div class="ph"><img src="rs-photo-1.jpg" alt=""></div>
@@ -46,6 +49,13 @@ document.querySelectorAll(".ph img").forEach(i=>{const f=()=>{if(/\.jpg$/.test(i
 (function(){let a=null,p=null;try{a=JSON.parse(localStorage.getItem("fir_sync")||"null");p=JSON.parse(localStorage.getItem("fir_portal")||"null")}catch(e){}
  const u=(a&&a.tok&&a.user)||(p&&p.tok&&p.user);if(!u)return;
  const lib=!(a&&a.tok)||u.role==="viewer"||u.role==="manager",e=document.getElementById("login");e.href=lib?"portal.html":"app.html";e.textContent=lib?"📚 Thư viện báo cáo":"📋 Vào app báo cáo";
+ const lo=document.getElementById("logout");lo.hidden=false;
+ lo.onclick=async()=>{let n=0;try{n=Object.keys(JSON.parse(localStorage.getItem("fir_dirty")||"{}")).length}catch(e){}
+  if(n&&!confirm("Còn "+n+" báo cáo CHƯA đồng bộ lên máy chủ. Đăng xuất thì phần đó vẫn nằm trên máy này, đăng nhập lại sẽ gửi tiếp.\nVẫn đăng xuất?"))return;
+  if(!n&&!confirm("Đăng xuất tài khoản trên máy này?"))return;
+  lo.disabled=true;const out=s=>s&&s.url&&s.tok?fetch(String(s.url).replace(/\/+$/,"")+"/api/logout",{method:"POST",headers:{"x-token":s.tok}}).catch(()=>{}):null;
+  await Promise.race([Promise.all([out(a),out(p)]),new Promise(r=>setTimeout(r,2500))]);
+  try{localStorage.removeItem("fir_sync");localStorage.removeItem("fir_portal");localStorage.removeItem("fir_lock");sessionStorage.removeItem("fir_off")}catch(e){}location.reload()};
  const w=document.createElement("span");w.className="who";w.textContent="👤 "+(u.name||u.login||"");document.getElementById("lgw").before(w)})();
 document.getElementById("lgw").append(I18N.button("dark"));
 I18N.observe(document.body);

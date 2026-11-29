@@ -1,5 +1,5 @@
 /* Báo cáo kiểm hàng — chạy offline. Có mạng: lấy bản mới; mất mạng / mạng chậm: dùng bản đã lưu. */
-const C="kiem-hang-v101",F=["./","./index.html","./app.html","./i18n.js","./manifest.webmanifest","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./dref1.jpg","./dref2.jpg","./pwo.jpg","./portal.html"];
+const C="kiem-hang-v102",F=["./","./index.html","./app.html","./i18n.js","./manifest.webmanifest","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./dref1.jpg","./dref2.jpg","./pwo.jpg","./portal.html"];
 const OPT=["./rs-photo-1.jpg","./rs-photo-2.jpg","./rs-photo-3.jpg","./rs-photo-1.png","./rs-photo-2.png","./rs-photo-3.png"]; // ảnh trang chủ: thiếu file không làm hỏng cài đặt
 const XL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; // bộ đọc Excel, lưu sẵn để nhập Excel khi offline
 const LIBS=[XL,"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js","https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"]; // + bộ đọc PDF HDLR
