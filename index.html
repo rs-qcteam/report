@@ -18,14 +18,11 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--hh);display:f
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:11px 20px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;background:#2f2f2f;color:#fff}
 .btn:hover{background:#000}
 .who{font-size:14px;color:#777;white-space:nowrap}
-.show{position:fixed;left:0;right:0;bottom:0;top:calc(var(--hh) + env(safe-area-inset-top));overflow:hidden;background:#eee}
-.sl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.sl.on{opacity:1}
-.sl img{width:100%;height:100%;object-fit:cover;display:block}
-.nv{position:fixed;top:calc(50% + var(--hh)/2);transform:translateY(-50%);z-index:5;width:56px;height:96px;border:0;border-radius:12px;background:#0005;color:#fff;font:300 60px/1 system-ui;cursor:pointer;padding:0 0 8px}
-.nv:hover{background:#000a}.nvp{left:12px}.nvn{right:12px}
-.dots{position:fixed;z-index:5;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:10px}
-.dots button{width:11px;height:11px;border-radius:50%;border:0;background:#ffffffa0;cursor:pointer;padding:0;box-shadow:0 0 3px #0006}.dots button.on{background:#fff}
-@media(max-width:520px){:root{--hh:72px}.brand img{width:34px;height:34px}.brand span{font-size:9px;letter-spacing:1.5px}header{gap:12px}.btn{padding:10px 14px;font-size:14px}.nv{width:40px;height:70px;font-size:44px}.who{display:none}}
+.show{position:fixed;left:0;right:0;bottom:0;top:calc(var(--hh) + env(safe-area-inset-top));display:flex;gap:6px;background:#fff;padding:6px}
+.ph{flex:1 1 0;min-width:0;overflow:hidden;background:#eee}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.ph:hover img{transform:scale(1.03)}
+@media(max-width:520px){:root{--hh:72px}.brand img{width:34px;height:34px}.brand span{font-size:9px;letter-spacing:1.5px}header{gap:12px}.btn{padding:10px 14px;font-size:14px}.show{gap:3px;padding:3px;flex-direction:column}.who{display:none}}
 </style>
 </head>
 <body>
@@ -35,20 +32,14 @@ header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--hh);display:f
  <a class="btn" id="login" href="app.html">🔑 Đăng nhập</a>
 </header>
 <div class="show">
- <div class="sl on"><img src="home/photo-1.jpg" alt="Nội thất phòng ăn"></div>
- <div class="sl"><img src="home/photo-2.jpg" alt="Bàn ăn mặt đá"></div>
+ <div class="ph"><img src="rs-photo-1.jpg" alt=""></div>
+ <div class="ph"><img src="rs-photo-2.jpg" alt=""></div>
+ <div class="ph"><img src="rs-photo-3.jpg" alt=""></div>
 </div>
-<button class="nv nvp" aria-label="Ảnh trước">‹</button><button class="nv nvn" aria-label="Ảnh sau">›</button>
-<div class="dots"></div>
 <script src="i18n.js"></script>
 <script>
-const SL=[...document.querySelectorAll(".sl")],DT=document.querySelector(".dots");let cur=0,tm=0;
-SL.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Ảnh "+(i+1));b.onclick=()=>show(i);DT.append(b)});
-function show(i){cur=(i+SL.length)%SL.length;SL.forEach((s,k)=>s.classList.toggle("on",k===cur));DT.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===cur));clearInterval(tm);tm=setInterval(()=>show(cur+1),6000)}
-document.querySelector(".nvp").onclick=()=>show(cur-1);document.querySelector(".nvn").onclick=()=>show(cur+1);
-addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
-let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});addEventListener("touchend",e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));tx=null});
-show(0);
+/* ảnh nào chưa có file thì ẩn ô đó, các ảnh còn lại tự giãn ra */
+document.querySelectorAll(".ph img").forEach(i=>{const f=()=>i.parentNode&&i.parentNode.remove();i.onerror=f;if(i.complete&&!i.naturalWidth)f()});
 /* đã đăng nhập → nút thành "Vào app" / "Thư viện báo cáo" */
 (function(){let a=null,p=null;try{a=JSON.parse(localStorage.getItem("fir_sync")||"null");p=JSON.parse(localStorage.getItem("fir_portal")||"null")}catch(e){}
  const u=(a&&a.tok&&a.user)||(p&&p.tok&&p.user);if(!u)return;
